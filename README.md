@@ -4,6 +4,12 @@ A Home Assistant dashboard card for Bosch (and Siemens) dishwashers that use the
 
 The look is inspired by [phrz/lg-washer-dryer-card](https://github.com/phrz/lg-washer-dryer-card), rebuilt for Home Connect entities. This project is not affiliated with Bosch, Siemens or BSH.
 
+![Bosch Dishwasher Card while a programme is running](docs/card-running.png)
+
+![Bosch Dishwasher Card when idle](docs/card-idle.png)
+
+The screenshots use sample data and the built-in drawn dishwasher picture. See [Your dishwasher picture](#your-dishwasher-picture) to use a photo of your own.
+
 ## Features
 
 - Seven-segment time remaining, drawn in SVG (no fonts or extra files needed)
