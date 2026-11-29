@@ -19,6 +19,7 @@ The screenshots use sample data and the built-in drawn dishwasher picture. See [
 - Anything that is unavailable on your model is hidden
 - Entities are found automatically from the Home Connect integration, so there is nothing to pick by hand
 - Hover labels on every icon, and tap actions (see below)
+- Programme picker: choose the programme from the card while the dishwasher is idle
 - Visual editor with entity pickers and a picture selector
 
 ## Requirements
@@ -102,7 +103,7 @@ image: /local/kitchen/dishwasher.png
 
 | Option | Default | Description |
 |---|---|---|
-| `operation_state`, `program`, `progress`, `finish_time`, `connectivity`, `door`, `child_lock`, `salt`, `rinse_aid`, `delay_start`, `silence`, `extra_dry`, `hygiene`, `power`, `stop_program`, `pause_program`, `resume_program` | auto | Entity IDs. Leave out to use the ones found from Home Connect |
+| `operation_state`, `program`, `selected_program`, `remote_control`, `progress`, `finish_time`, `connectivity`, `door`, `child_lock`, `salt`, `rinse_aid`, `delay_start`, `silence`, `extra_dry`, `hygiene`, `power`, `stop_program`, `pause_program`, `resume_program` | auto | Entity IDs. Leave out to use the ones found from Home Connect |
 | `image_style` | `auto` | `auto` uses `/local/my-dishwasher.png` if it exists, otherwise the drawn picture. Also `illustration`, `custom` or `none` |
 | `image` | none | Image URL, used when `image_style` is `custom` |
 | `show_details` | `true` | Show the settings list while a programme is active |
@@ -120,7 +121,16 @@ Every icon shows a label when you hover over it.
 - **Pause lamp**: pauses or resumes, only if your model has pause and resume buttons
 - **Everything else** (Wi-Fi, door, salt, rinse aid, status lamps): opens that entity's details
 
-Starting a programme is not included, because Home Connect needs a programme and options to be chosen first.
+Starting a programme is not included. Home Connect only starts a cycle when the machine's own Remote Start is enabled, and a one-tap start on a dishwasher that may be unloaded or low on detergent is an easy accident.
+
+## Choosing a programme
+
+When the dishwasher is idle and Remote Control is on, the programme name at the top of the card becomes a dropdown with a small arrow. Pick a programme and the card sets the **Selected program** entity (`select.dishwasher_selected_program`). It never writes to the Active program entity.
+
+- The picker is hidden while a cycle is running or paused, after it has finished, and when the `remote_control` sensor is off
+- When nothing is running, the programme line shows your selected programme
+- Press Start on the dishwasher itself to run the cycle (Remote Start must be enabled on the machine for Home Connect to accept commands)
+- Option names come from Home Connect's translations. If one shows up untranslated, the card tidies up the raw name instead
 
 ## How entities are found
 
