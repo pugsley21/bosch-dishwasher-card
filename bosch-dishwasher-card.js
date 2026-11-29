@@ -11,6 +11,8 @@
  *
  * Picture: auto uses /config/www/my-dishwasher.png when that file exists,
  * otherwise the drawn dishwasher.
+ * Programme: when the dishwasher is idle, tap the programme name to choose one
+ * (sets the Selected program entity; it does not start a cycle).
  * Icons show a label on hover and can be tapped: child lock and power toggle,
  * stop/pause/resume press buttons, the rest open the entity's more-info.
  */
@@ -18,6 +20,8 @@ const FIELDS = [
   // key, label, domain, default entity suffix
   ['operation_state', 'Operation state', 'sensor', 'operation_state'],
   ['program', 'Active program', 'select', 'active_program'],
+  ['selected_program', 'Selected program (used by the programme picker)', 'select', 'selected_program'],
+  ['remote_control', 'Remote control (picker is disabled when off)', 'binary_sensor', 'remote_control'],
   ['progress', 'Program progress', 'sensor', 'program_progress'],
   ['finish_time', 'Program finish time', 'sensor', 'program_finish_time'],
   ['connectivity', 'Connectivity', 'binary_sensor', 'connectivity'],
@@ -227,6 +231,9 @@ class BoschDishwasherCard extends HTMLElement {
 
   _update() {
     if (!this._hass || !this._config) return;
+    // don't redraw while the programme dropdown is open
+    const ae = this.shadowRoot.activeElement;
+    if (ae && ae.tagName === 'SELECT') return;
     const states = Object.keys(DEF).map((k) => this._raw(k) || '-').join('|');
     const sig = `${states}#${this._display()}#${JSON.stringify(this._config)}`;
     if (sig === this._sigLast) return;
@@ -299,7 +306,33 @@ class BoschDishwasherCard extends HTMLElement {
       this._avail('power') ? ic('mdi:power', powerOn, on, `Power: ${powerOn ? 'on (tap to turn off)' : 'off (tap to turn on)'}`, 'power', 'power') : '',
     ].join('');
 
-    const program = this._avail('program') ? esc(this._fmt('program')) : '';
+    // Programme: the running one while busy, otherwise the selected one
+    const progKey = busy && this._ok('program') ? 'program'
+      : this._ok('selected_program') ? 'selected_program'
+        : this._ok('program') ? 'program' : null;
+    const program = progKey ? esc(this._fmt(progKey)) : '';
+
+    // Programme picker: only while idle, and only if remote control is on
+    const remoteOk = !this._avail('remote_control') || this._raw('remote_control') === 'on';
+    const canPick = this._ok('selected_program') && !busy && op !== 'finished' && remoteOk
+      && (this._avail('operation_state'));
+    const optLabel = (o) => {
+      try {
+        if (this._hass.formatEntityState) {
+          const t = this._hass.formatEntityState(this._obj('selected_program'), o);
+          if (t && t !== o && !String(t).startsWith('dishcare_')) return t;
+        }
+      } catch (e) { /* use the fallback */ }
+      return String(o).replace(/^.*_program_/, '').replace(/_/g, ' ').replace(/^./, (ch) => ch.toUpperCase());
+    };
+    let progHtml = program;
+    if (canPick) {
+      const cur = this._raw('selected_program');
+      const opts = (this._obj('selected_program').attributes.options || []);
+      progHtml = `<span class="pick" title="Programme (tap to change)"><select class="progsel" aria-label="Programme">${
+        opts.map((o) => `<option value="${esc(o)}"${o === cur ? ' selected' : ''}>${esc(optLabel(o))}</option>`).join('')
+      }</select><ha-icon icon="mdi:menu-down"></ha-icon></span>`;
+    }
     const pct = this._ok('progress') ? `${Math.round(Number(this._raw('progress')))}%` : '';
     const opText = this._avail('operation_state') ? esc(this._fmt('operation_state')) : '';
 
@@ -355,6 +388,11 @@ class BoschDishwasherCard extends HTMLElement {
         .right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
         .row { display: flex; align-items: center; justify-content: space-between; }
         .prog { min-height: 18px; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: #aab2ba; }
+        .pick { display: inline-flex; align-items: center; cursor: pointer; }
+        .progsel { appearance: none; -webkit-appearance: none; background: transparent; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: uppercase; cursor: pointer; padding: 0 2px 0 0; margin: 0; }
+        .progsel option { background: #1a1e22; color: #e6e9ec; text-transform: none; }
+        .pick ha-icon { --mdc-icon-size: 20px; color: #7d868e; pointer-events: none; }
+        .pick:hover ha-icon { color: #e6e9ec; }
         .opstate { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: #aab2ba; }
         .lamps { display: flex; gap: 10px; min-height: 22px; margin: 8px 0 6px; }
         .lamps ha-icon { --mdc-icon-size: 22px; color: #2a2f34; }
@@ -380,7 +418,7 @@ class BoschDishwasherCard extends HTMLElement {
           <div class="top">
             ${picture ? `<div class="pic">${picture}</div>` : ''}
             <div class="info">
-              <div class="prog">${program}</div>
+              <div class="prog">${progHtml}</div>
               <div class="lamps">${lamps}</div>
               <div class="pct">${pct}</div>
             </div>
@@ -402,6 +440,14 @@ class BoschDishwasherCard extends HTMLElement {
         this._imgFailed = img.getAttribute('src');
         this._sigLast = null;
         this._update();
+      });
+    }
+
+    const sel = this.shadowRoot.querySelector('.progsel');
+    if (sel) {
+      sel.addEventListener('change', () => {
+        this._hass.callService('select', 'select_option', { entity_id: this._id('selected_program'), option: sel.value });
+        sel.blur();
       });
     }
 
