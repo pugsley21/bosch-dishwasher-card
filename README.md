@@ -4,6 +4,8 @@ A Home Assistant dashboard card for Bosch (and Siemens) dishwashers that use the
 
 The look is inspired by [phrz/lg-washer-dryer-card](https://github.com/phrz/lg-washer-dryer-card), rebuilt for Home Connect entities. This project is not affiliated with Bosch, Siemens or BSH.
 
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pugsley21&repository=bosch-dishwasher-card&category=plugin)
+
 ![Bosch Dishwasher Card while a programme is running](docs/card-running.png)
 
 ![Bosch Dishwasher Card when idle](docs/card-idle.png)
@@ -27,18 +29,37 @@ The screenshots use sample data and the built-in drawn dishwasher picture. See [
 - A current Home Assistant release (developed and tested on a late 2026 version)
 - The Home Connect integration set up with your dishwasher
 
+[![Open your Home Assistant instance and start setting up Home Connect.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=home_connect)
+
 Developed and tested against a Bosch SMS6HCI02A (Series 6). Other models expose different entities, so some icons may not appear on yours. If something is missing, open an issue and include the entity list from Developer Tools > States filtered by your dishwasher name.
 
 ## Installation
 
-### HACS (custom repository)
+### Marketplace (Home Assistant 2026.11 and later, recommended)
+
+Click the button to open the card in your Home Assistant, then install it:
+
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pugsley21&repository=bosch-dishwasher-card&category=plugin)
+
+Or add it by hand:
+
+1. Go to **Settings > Marketplace**.
+2. Select **Add from link** and enter `https://github.com/pugsley21/bosch-dishwasher-card`.
+3. Install **Bosch Dishwasher Card**.
+4. Hard refresh your browser (Ctrl+Shift+R).
+
+The Marketplace adds the dashboard resource for you.
+
+### HACS (Home Assistant 2026.10 and earlier)
+
+The button above also works with HACS. Or add it by hand:
 
 1. In HACS, open the menu (top right) and choose **Custom repositories**.
 2. Add `https://github.com/pugsley21/bosch-dishwasher-card` with type **Dashboard**.
 3. Find **Bosch Dishwasher Card** in HACS and download it.
 4. Hard refresh your browser (Ctrl+Shift+R).
 
-HACS adds the dashboard resource for you.
+HACS adds the dashboard resource for you. If you later upgrade to 2026.11, the card moves to the Marketplace automatically and keeps getting updates.
 
 ### Manual
 
